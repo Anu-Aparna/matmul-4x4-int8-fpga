@@ -118,7 +118,26 @@ vvp sim
 - Power is a vectorless estimate with low confidence and should not be compared across platforms.
 - The memories use LUT RAM on this FPGA. Other targets may use registers or block RAM, so area figures do not transfer directly.
 
-## Planned
+## ASIC implementation (OpenLane, SkyWater sky130, 130 nm)
+
+The same Verilog was taken through OpenLane's Classic flow (78 stages, 5 min 41 s) to a GDSII layout. Nothing was manufactured. Settings are in [`asic/config.json`](asic/config.json); only the clock period (25 ns) was set beyond the defaults.
+
+| Metric | Value |
+|---|---|
+| Die / core area | 66,439.8 µm² / 57,695.3 µm² (utilization 63.2%) |
+| Placed cells | 3,765 (570 flip-flops, 1,511 multi-input gates, 810 tap cells, buffers); 3,146 fill cells counted separately |
+| Worst setup / hold slack | +8.248 ns (slow corner) / +0.114 ns (fast corner) |
+| Setup / hold violations | 0 / 0 |
+| Max slew violations | 4 (slowest corner only) |
+| DRC (Magic, KLayout) / LVS | 0 / 0 errors |
+| Estimated Fmax | about 60 MHz (slow corner), about 79 MHz (typical) |
+| Power (estimate) | about 5.1 mW, low confidence |
+
+![Layout close-up](docs/images/layout_zoom_cells.png)
+![Routing layers](docs/images/layout_zoom_routing.png)
+![Full chip](docs/images/layout_full.png)
+
+In the ASIC the three memories are built from 544 flip-flops, while the FPGA mapped them to LUT RAM. Limitations: a single run at 25 ns with OpenLane's generic timing constraints, four max-slew violations in the slowest corner, and a vectorless power estimate.
 
 Take the same design through an open-source RTL-to-GDSII flow (OpenLane, SkyWater 130 nm) to compare FPGA and ASIC area, timing and power. No ASIC results are included yet.
 
